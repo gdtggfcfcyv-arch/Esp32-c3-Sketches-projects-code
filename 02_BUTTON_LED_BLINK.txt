@@ -1,0 +1,175 @@
+Yep bro 😎 exactly — if the LED cathode is connected to GND, you can connect the button's GND leg to the same electrical point. Just make sure you're actually joining the button to GND, not accidentally to the LED's anode/resistor side.
+
+🔘💡 Project 2 — Hold Button → Blink LED
+
+What we're making
+
+When you hold the button:
+
+> 💡 ON → 1 sec → OFF → 1 sec → ON → ...
+
+
+
+When you release it:
+
+> 💡 OFF
+
+
+
+
+---
+
+🔌 Connections
+
+LED
+
+Use GPIO 2:
+
+ESP32-C3 GPIO 2
+       │
+     [220Ω]
+       │
+       ▼
+LED ANODE (+)
+LED CATHODE (-)
+       │
+       ▼
+      GND
+
+Long LED leg = Anode (+)
+Short LED leg = Cathode (-)
+
+So:
+
+GPIO 2 → resistor → LED long leg → LED short leg → GND
+
+
+---
+
+🔘 Button
+
+Use GPIO 3:
+
+GPIO 3 ───── [ PUSH BUTTON ] ───── GND
+
+Your button has only 2 legs, so:
+
+Leg 1 → GPIO 3
+
+Leg 2 → GND
+
+
+And yes, you can share the GND
+
+You can have:
+
+┌── LED cathode
+                  │
+ESP32 GND ────────┼── Button leg
+                  │
+                  └── other GND connections
+
+If you're physically connecting the button's GND wire to the same point where the LED cathode connects to GND, that's electrically the same as connecting both separately to the ESP32 GND.
+
+
+---
+
+🧠 Why the button works without another resistor
+
+We're going to use:
+
+INPUT_PULLUP
+
+The ESP32 activates a small internal pull-up resistor.
+
+So normally:
+
+Button released → GPIO 3 = HIGH
+
+When you press it:
+
+GPIO 3 → button → GND
+
+GPIO 3 = LOW
+
+Therefore our program checks:
+
+LOW = pressed
+HIGH = released
+
+
+---
+
+💻 Code
+
+#define LED_PIN 2
+#define BUTTON_PIN 3
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+
+  // Use the ESP32's internal pull-up resistor
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+
+  // Start with LED OFF
+  digitalWrite(LED_PIN, LOW);
+}
+
+void loop() {
+
+  // Is the button being held?
+  if (digitalRead(BUTTON_PIN) == LOW) {
+
+    // LED ON
+    digitalWrite(LED_PIN, HIGH);
+    delay(1000);
+
+    // LED OFF
+    digitalWrite(LED_PIN, LOW);
+    delay(1000);
+
+  } else {
+
+    // Button isn't pressed → LED OFF
+    digitalWrite(LED_PIN, LOW);
+  }
+}
+
+🧪 What happens
+
+Button NOT pressed:
+
+GPIO 3 = HIGH
+       ↓
+LED OFF
+
+Button HELD:
+
+GPIO 3 = LOW
+       ↓
+LED ON
+       ↓ 1 second
+LED OFF
+       ↓ 1 second
+LED ON
+       ↓
+repeat...
+
+Release the button:
+
+The ESP32 notices that GPIO 3 went HIGH and turns the LED off.
+
+
+---
+
+⚠️ One thing before you power it
+
+Double-check the button legs. Some tiny 2-leg buttons have legs that are mechanically positioned weirdly, but with only two legs it's straightforward: one goes GPIO 3, the other goes GND.
+
+And don't put 3.3V directly across the button. We're using the internal pull-up, so the button only connects GPIO 3 to GND.
+
+Save this as:
+
+02_BUTTON_LED_BLINK.txt
+
+You've now got two offline ESP32 projects ready for when the Wi-Fi disappears. 🔧🔥

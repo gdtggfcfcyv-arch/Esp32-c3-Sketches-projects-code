@@ -1,0 +1,118 @@
+Yep bro, I checked the exact code you pasted. 🔧
+
+About OLED_RESET = 4
+
+Nope — this scanner does NOT contain an OLED reset pin.
+
+There's no:
+
+OLED_RESET = 4
+
+or anything similar.
+
+It's only using the normal I²C interface:
+
+SDA
+SCL
+
+So for your ESP32-C3 setup, we'll explicitly tell the ESP32 which pins you're using:
+
+GPIO 7 → SDA
+
+GPIO 5 → SCL
+
+VCC → 3.3V
+
+GND → GND
+
+
+✅ Your C3 version
+
+I've also changed the Serial Monitor to 115200, which is what we've been using with your board.
+
+#include <Wire.h>
+
+#define SDA_PIN 7
+#define SCL_PIN 5
+
+void setup()
+{
+  Serial.begin(115200);
+  delay(1000);
+
+  Serial.println();
+  Serial.println("ESP32-C3 I2C Scanner");
+  Serial.println("SDA = GPIO 7");
+  Serial.println("SCL = GPIO 5");
+}
+
+void loop()
+{
+  byte error;
+  byte address;
+  int nDevices = 0;
+
+  Serial.println();
+  Serial.println("Scanning...");
+
+  // Start I2C using YOUR ESP32-C3 pins
+  Wire.begin(SDA_PIN, SCL_PIN);
+
+  for (address = 1; address < 127; address++)
+  {
+    Wire.beginTransmission(address);
+    error = Wire.endTransmission();
+
+    if (error == 0)
+    {
+      Serial.print("I2C device found at address 0x");
+
+      if (address < 16)
+        Serial.print("0");
+
+      Serial.print(address, HEX);
+      Serial.println(" !");
+
+      nDevices++;
+    }
+    else if (error == 4)
+    {
+      Serial.print("Unknown error at address 0x");
+
+      if (address < 16)
+        Serial.print("0");
+
+      Serial.println(address, HEX);
+    }
+  }
+
+  if (nDevices == 0)
+  {
+    Serial.println("NO I2C DEVICES FOUND");
+  }
+  else
+  {
+    Serial.println("I2C SCAN COMPLETE!");
+  }
+
+  delay(5000);
+}
+
+🔌 Wiring for this exact code
+
+OLED              ESP32-C3
+
+SDA  ─────────── GPIO 7
+SCL  ─────────── GPIO 5
+VCC  ─────────── 3.3V
+GND  ─────────── GND
+
+And GPIO 4 isn't involved at all.
+
+This is important because your old OLED experiments used GPIO 8/9, which caused us a whole freaking ESP32-C3 civil war 💀. We're explicitly using 5/7 here.
+
+If this scanner still says:
+
+NO I2C DEVICES FOUND
+
+then the code is no longer relying on Wire.begin() automatically choosing pins—we've explicitly selected GPIO 7 SDA / GPIO 5 SCL. That makes the result much more useful for diagnosing the hardware.

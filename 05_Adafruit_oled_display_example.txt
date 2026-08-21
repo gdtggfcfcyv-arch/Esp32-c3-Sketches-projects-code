@@ -1,0 +1,585 @@
+/*********
+  ESP32-C3 + SSD1306 OLED
+  Modified for:
+  SDA = GPIO 7
+  SCL = GPIO 5
+  OLED RESET = -1
+  Display = 128x64
+*********/
+
+#include <SPI.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+
+// No separate OLED reset wire
+#define OLED_RESET -1
+
+// YOUR ESP32-C3 I2C pins
+#define OLED_SDA 7
+#define OLED_SCL 5
+
+Adafruit_SSD1306 display(
+  SCREEN_WIDTH,
+  SCREEN_HEIGHT,
+  &Wire,
+  OLED_RESET
+);
+
+#define NUMFLAKES 10
+#define LOGO_HEIGHT 16
+#define LOGO_WIDTH 16
+
+static const unsigned char PROGMEM logo_bmp[] =
+{
+  B00000000, B11000000,
+  B00000001, B11000000,
+  B00000001, B11000000,
+  B00000011, B11100000,
+  B11110011, B11100000,
+  B11111110, B11111000,
+  B01111110, B11111111,
+  B00110011, B10011111,
+  B00011111, B11111100,
+  B00001101, B01110000,
+  B00011011, B10100000,
+  B00111111, B11100000,
+  B00111111, B11110000,
+  B01111100, B11110000,
+  B01110000, B01110000,
+  B00000000, B00110000
+};
+
+void setup() {
+
+  Serial.begin(115200);
+  delay(1000);
+
+  Serial.println();
+  Serial.println("ESP32-C3 OLED TEST");
+  Serial.println("SDA = GPIO 7");
+  Serial.println("SCL = GPIO 5");
+
+  // Start I2C on YOUR pins
+  Wire.begin(OLED_SDA, OLED_SCL);
+
+  // SSD1306 I2C address = 0x3C
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+
+    Serial.println("SSD1306 NOT FOUND!");
+    
+    while (true) {
+      delay(1000);
+    }
+  }
+
+  Serial.println("SSD1306 FOUND!");
+
+  // Show splash screen
+  display.display();
+  delay(2000);
+
+  // Clear screen
+  display.clearDisplay();
+
+  // Draw one pixel
+  display.drawPixel(10, 10, SSD1306_WHITE);
+
+  // Draw text
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+  display.println("HELLO WORLD!");
+  display.println("ESP32-C3");
+  display.println("SDA: GPIO 7");
+  display.println("SCL: GPIO 5");
+
+  display.display();
+
+  Serial.println("PIXEL + TEXT DISPLAYED!");
+
+  delay(2000);
+
+  testdrawline();
+  testdrawrect();
+  testfillrect();
+  testdrawcircle();
+  testfillcircle();
+  testdrawroundrect();
+  testfillroundrect();
+  testdrawtriangle();
+  testfilltriangle();
+  testdrawchar();
+  testdrawstyles();
+  testscrolltext();
+  testdrawbitmap();
+
+  display.invertDisplay(true);
+  delay(1000);
+
+  display.invertDisplay(false);
+  delay(1000);
+
+  testanimate(logo_bmp, LOGO_WIDTH, LOGO_HEIGHT);
+}
+
+void loop() {
+}
+
+
+// ---------------- LINE TEST ----------------
+
+void testdrawline() {
+
+  int16_t i;
+
+  display.clearDisplay();
+
+  for (i = 0; i < display.width(); i += 4) {
+    display.drawLine(
+      0, 0,
+      i,
+      display.height() - 1,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  for (i = 0; i < display.height(); i += 4) {
+    display.drawLine(
+      0, 0,
+      display.width() - 1,
+      i,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+
+  display.clearDisplay();
+
+  for (i = 0; i < display.width(); i += 4) {
+    display.drawLine(
+      0,
+      display.height() - 1,
+      i,
+      0,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- RECTANGLE TEST ----------------
+
+void testdrawrect() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < display.height() / 2;
+    i += 2
+  ) {
+
+    display.drawRect(
+      i,
+      i,
+      display.width() - 2 * i,
+      display.height() - 2 * i,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- FILLED RECTANGLE ----------------
+
+void testfillrect() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < display.height() / 2;
+    i += 3
+  ) {
+
+    display.fillRect(
+      i,
+      i,
+      display.width() - i * 2,
+      display.height() - i * 2,
+      SSD1306_INVERSE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- CIRCLE ----------------
+
+void testdrawcircle() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < max(display.width(), display.height()) / 2;
+    i += 2
+  ) {
+
+    display.drawCircle(
+      display.width() / 2,
+      display.height() / 2,
+      i,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- FILLED CIRCLE ----------------
+
+void testfillcircle() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = max(display.width(), display.height()) / 2;
+    i > 0;
+    i -= 3
+  ) {
+
+    display.fillCircle(
+      display.width() / 2,
+      display.height() / 2,
+      i,
+      SSD1306_INVERSE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- ROUND RECTANGLE ----------------
+
+void testdrawroundrect() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < display.height() / 2 - 2;
+    i += 2
+  ) {
+
+    display.drawRoundRect(
+      i,
+      i,
+      display.width() - 2 * i,
+      display.height() - 2 * i,
+      display.height() / 4,
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- FILLED ROUND RECTANGLE ----------------
+
+void testfillroundrect() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < display.height() / 2 - 2;
+    i += 2
+  ) {
+
+    display.fillRoundRect(
+      i,
+      i,
+      display.width() - 2 * i,
+      display.height() - 2 * i,
+      display.height() / 4,
+      SSD1306_INVERSE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- TRIANGLE ----------------
+
+void testdrawtriangle() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = 0;
+    i < max(display.width(), display.height()) / 2;
+    i += 5
+  ) {
+
+    display.drawTriangle(
+      display.width() / 2,
+      display.height() / 2 - i,
+
+      display.width() / 2 - i,
+      display.height() / 2 + i,
+
+      display.width() / 2 + i,
+      display.height() / 2 + i,
+
+      SSD1306_WHITE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- FILLED TRIANGLE ----------------
+
+void testfilltriangle() {
+
+  display.clearDisplay();
+
+  for (
+    int16_t i = max(display.width(), display.height()) / 2;
+    i > 0;
+    i -= 5
+  ) {
+
+    display.fillTriangle(
+      display.width() / 2,
+      display.height() / 2 - i,
+
+      display.width() / 2 - i,
+      display.height() / 2 + i,
+
+      display.width() / 2 + i,
+      display.height() / 2 + i,
+
+      SSD1306_INVERSE
+    );
+
+    display.display();
+    delay(1);
+  }
+
+  delay(2000);
+}
+
+
+// ---------------- CHARACTER TEST ----------------
+
+void testdrawchar() {
+
+  display.clearDisplay();
+
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+
+  for (int16_t i = 0; i < 256; i++) {
+
+    if (i == '\n')
+      display.write(' ');
+    else
+      display.write(i);
+  }
+
+  display.display();
+
+  delay(2000);
+}
+
+
+// ---------------- TEXT STYLES ----------------
+
+void testdrawstyles() {
+
+  display.clearDisplay();
+
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0, 0);
+
+  display.println("Hello, world!");
+
+  display.setTextSize(2);
+  display.println("ESP32");
+
+  display.display();
+
+  delay(2000);
+}
+
+
+// ---------------- SCROLL TEXT ----------------
+
+void testscrolltext() {
+
+  display.clearDisplay();
+
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(10, 0);
+
+  display.println("SCROLL");
+
+  display.display();
+
+  delay(100);
+
+  display.startscrollright(0x00, 0x0F);
+  delay(2000);
+
+  display.stopscroll();
+  delay(1000);
+
+  display.startscrollleft(0x00, 0x0F);
+  delay(2000);
+
+  display.stopscroll();
+  delay(1000);
+}
+
+
+// ---------------- BITMAP ----------------
+
+void testdrawbitmap() {
+
+  display.clearDisplay();
+
+  display.drawBitmap(
+    (display.width() - LOGO_WIDTH) / 2,
+    (display.height() - LOGO_HEIGHT) / 2,
+    logo_bmp,
+    LOGO_WIDTH,
+    LOGO_HEIGHT,
+    SSD1306_WHITE
+  );
+
+  display.display();
+
+  delay(1000);
+}
+
+
+// ---------------- ANIMATION ----------------
+
+#define XPOS 0
+#define YPOS 1
+#define DELTAY 2
+
+void testanimate(
+  const uint8_t *bitmap,
+  uint8_t w,
+  uint8_t h
+) {
+
+  int8_t f;
+  int icons[NUMFLAKES][3];
+
+  for (f = 0; f < NUMFLAKES; f++) {
+
+    icons[f][XPOS] =
+      random(1 - LOGO_WIDTH, display.width());
+
+    icons[f][YPOS] = -LOGO_HEIGHT;
+
+    icons[f][DELTAY] = random(1, 6);
+
+    Serial.print("x: ");
+    Serial.print(icons[f][XPOS]);
+
+    Serial.print(" y: ");
+    Serial.print(icons[f][YPOS]);
+
+    Serial.print(" dy: ");
+    Serial.println(icons[f][DELTAY]);
+  }
+
+  for (;;) {
+
+    display.clearDisplay();
+
+    for (f = 0; f < NUMFLAKES; f++) {
+
+      display.drawBitmap(
+        icons[f][XPOS],
+        icons[f][YPOS],
+        bitmap,
+        w,
+        h,
+        SSD1306_WHITE
+      );
+    }
+
+    display.display();
+
+    delay(200);
+
+    for (f = 0; f < NUMFLAKES; f++) {
+
+      icons[f][YPOS] += icons[f][DELTAY];
+
+      if (icons[f][YPOS] >= display.height()) {
+
+        icons[f][XPOS] =
+          random(1 - LOGO_WIDTH, display.width());
+
+        icons[f][YPOS] = -LOGO_HEIGHT;
+
+        icons[f][DELTAY] = random(1, 6);
+      }
+    }
+  }
+}

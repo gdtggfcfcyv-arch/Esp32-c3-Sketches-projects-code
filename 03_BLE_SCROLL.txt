@@ -1,0 +1,26 @@
+﻿#include <BleMouse.h>
+
+// Initialize the BLE Mouse with device name, manufacturer, and battery level
+BleMouse bleMouse("ESP32 Scroll Mouse", "Technician Pro Max", 100);
+
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Starting Bluetooth mouse simulation...");
+  bleMouse.begin();
+}
+
+void loop() {
+  if (bleMouse.isConnected()) {
+    Serial.println("[BLE] Connected! Sending scroll down command...");
+
+    // Scroll downward more aggressively (-5 instead of -1) so it is visibly noticeable
+    bleMouse.move(0, 0, -5);
+    
+    // Give the BLE background stack a split second to send the data packet
+    delay(10); 
+  } else {
+    Serial.println("[BLE] Waiting for a device to pair and connect...");
+  }
+
+  // Wait 2 seconds before the next check/scroll
+  delay(2000)

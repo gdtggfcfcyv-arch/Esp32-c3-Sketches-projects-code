@@ -1,0 +1,77 @@
+Yep bro 🔧💡 this is perfect for your offline code collection.
+
+💡 ESP32-C3 — LED Blink Test
+
+🔌 Wiring
+
+LED positive (+ / anode / long leg) → GPIO 2 through a resistor
+
+LED negative (- / cathode / short leg) → GND
+
+So:
+
+ESP32-C3
+GPIO 2
+  │
+ [220Ω resistor]
+  │
+  ▼
+LED + (ANODE / LONG LEG)
+LED - (CATHODE / SHORT LEG)
+  │
+  ▼
+GND
+
+⚠️ Do not skip the resistor. A 220Ω–1kΩ resistor is suitable for a basic LED test.
+
+
+---
+
+💻 Code
+
+#define LED_PIN 2
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);  // LED ON
+  delay(1000);                  // 1 second
+
+  digitalWrite(LED_PIN, LOW);   // LED OFF
+  delay(1000);                  // 1 second
+}
+
+⏱️ What it does
+
+ON  ██████████  1 second
+OFF            1 second
+ON  ██████████  1 second
+OFF            1 second
+             ↻
+
+So the LED completes one ON→OFF cycle every 2 seconds.
+
+🧪 Expected result
+
+Once uploaded:
+
+LED ON → 1 sec → OFF → 1 sec → ON → 1 sec → OFF → repeat
+
+If it doesn't light:
+
+1. Check LED orientation.
+
+
+2. Check GPIO 2 → resistor connection.
+
+
+3. Check cathode → GND.
+
+
+4. Make sure the ESP32 is powered.
+
+
+
+And yep, save this whole thing as 01_LED_BLINK.txt. That's the first entry in your offline Technician Pro Max library. 🔧🔥
